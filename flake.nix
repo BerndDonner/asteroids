@@ -7,7 +7,12 @@
   };
 
   outputs =
-    { self, nixpkgs, nixos-config, ... }:
+    {
+      self,
+      nixpkgs,
+      nixos-config,
+      ...
+    }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
@@ -21,21 +26,23 @@
     {
       packages.${system}.default = game;
 
-      apps.${system}.default = {
-        type = "app";
-        program = "${game}/bin/asteroids";
-      };
+      apps.${system} = {
+        default = {
+          type = "app";
+          program = "${game}/bin/asteroids";
+        };
 
-      apps.${system}.smoke-test = nixos-config.lib.mkSmokeTest {
-        inherit pkgs;
-        command = [
-          "bash"
-          "-ec"
-          ''
-            test -x "${game}/bin/asteroids"
-            ${pkgs.coreutils}/bin/timeout 15s python -m unittest discover -s tests -v
-          ''
-        ];
+        smoke-test = nixos-config.lib.mkSmokeTest {
+          inherit pkgs;
+          command = [
+            "bash"
+            "-ec"
+            ''
+              test -x "${game}/bin/asteroids"
+              ${pkgs.coreutils}/bin/timeout 15s python -m unittest discover -s tests -v
+            ''
+          ];
+        };
       };
 
       devShells.${system}.default = nixos-config.lib.mkPythonDevShell {
